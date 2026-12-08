@@ -24,9 +24,12 @@ Environment:
 EOF
 }
 
-# Pinned per lsquic's README.md and appveyor-linux.yml (tag 0.20250807.0 is
-# the revision lsquic CI builds against).
-BORINGSSL_COMMIT=e20e8486554098772673b55ea76bb003d0b330e5
+# Pinned to the 0.20261105.0 release, deliberately ahead of the BoringSSL
+# revision lsquic's CI builds against: from 0.20260713.0 on, the default
+# supported_groups puts X25519MLKEM768 first, which is what makes the WT
+# tunnel's key exchange post-quantum (lsquic configures no groups itself).
+# tests/tls_groups_test.cpp fails if that default ever regresses.
+BORINGSSL_COMMIT=3dc4b63808921e914a3fb1fa61869abc3938781b
 
 # Pinned FFmpeg master snapshot: the quicsrt protocol patch
 # (examples/ffmpeg/) is cut against master for upstream submission, so the
