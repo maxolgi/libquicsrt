@@ -351,6 +351,15 @@ struct WtClientCallbacks
             const ssize_t n = ::send(c->fd_, specs[i].iov->iov_base, specs[i].iov->iov_len, 0);
             if (n < 0)
             {
+                // An ICMP port-unreachable lands on the send after the one
+                // that provoked it: the second packet of the two-packet
+                // ClientHello. It is a hint, not a verdict - the connect
+                // timeout decides, as on the receive path. lsquic closes the
+                // connection on any send errno but EAGAIN.
+                if (errno == ECONNREFUSED)
+                {
+                    errno = EAGAIN;
+                }
                 if (errno == EAGAIN || errno == EWOULDBLOCK)
                 {
                     break;
