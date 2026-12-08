@@ -392,6 +392,17 @@ if(QUICSRT_ENABLE_WT)
     add_test(NAME facade_race_test COMMAND facade_race_test)
     set_tests_properties(facade_race_test PROPERTIES TIMEOUT 120)
 
+    # tls_groups_test: the TLS stack quicsrt links must offer the ML-KEM
+    # hybrid first in a default client hello. lsquic takes the WT client's
+    # TLS context from library defaults, so a classical-only default here is
+    # a classical-only tunnel on the wire. Links only the dependency chain.
+    add_executable(tls_groups_test tests/tls_groups_test.cpp)
+    target_compile_features(tls_groups_test PRIVATE cxx_std_20)
+    set_target_properties(tls_groups_test PROPERTIES CXX_EXTENSIONS OFF)
+    target_link_libraries(tls_groups_test PRIVATE quicsrt_warnings quicsrt::wt-deps)
+    add_test(NAME tls_groups_test COMMAND tls_groups_test)
+    set_tests_properties(tls_groups_test PROPERTIES TIMEOUT 30)
+
     endif()
 
     # consumer_test: the export-contract proof. It compiles in its own
