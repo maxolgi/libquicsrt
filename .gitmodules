@@ -1,7 +1,7 @@
 [submodule "deps/srt"]
 	path = deps/srt
 	url = https://github.com/maxolgi/srt.git
-	branch = quicsrt-vt
+	branch = ci-rehearsal
 [submodule "deps/lsquic"]
 	path = deps/lsquic
 	url = https://github.com/maxolgi/lsquic.git

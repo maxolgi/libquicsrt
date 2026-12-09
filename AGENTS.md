@@ -33,10 +33,14 @@ https://127.0.0.1:8443/cert-hash.js`.
 
 ## Dependencies (deps/)
 
-- `deps/srt` — submodule: the fork `maxolgi/srt`, branch `quicsrt-vt`
-  (upstream SRT `dev`/1.6.0 base). Virtual transport via the public
-  `srt_bind_virtual` + the `srttransport` push queue; the conclusion-first
-  (skip-induction) handshake form rides the fork's internal C++ path
+- `deps/srt` — submodule: the fork `maxolgi/srt`, branch `ci-rehearsal`
+  (upstream SRT `dev`/1.6.0 base). `ci-rehearsal` is the integration
+  branch until Haivision accepts the upstream PR (split into
+  functionality and fixes the same way): the `quicsrt-vt` virtual
+  transport series plus the separate fix series, which lives only there.
+  Virtual transport via the public `srt_bind_virtual` + the
+  `srttransport` push queue; the conclusion-first (skip-induction)
+  handshake form rides the fork's internal C++ path
   (`srt::CUDT::bind_virtual` in `srtcore/core.h`), deliberately not the
   public C API. No built-in crypto. Bumps are normal commits: "Bump
   deps/srt to <sha>: ...".
