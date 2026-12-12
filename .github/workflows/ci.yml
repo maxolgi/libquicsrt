@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install prerequisites
         # Derived from build.sh + CMakePresets.json: ninja (preset
-        # generator), go + nasm (BoringSSL fetch/build), zlib1g-dev
+        # generator), go + nasm (BoringSSL build), zlib1g-dev
         # (find_package(ZLIB)). gcc 13 and cmake >= 3.24 ship with
         # ubuntu-24.04.
         run: |
@@ -45,7 +45,7 @@ jobs:
   #     check, which has no suppression mechanism - benign on every real
   #     libc, so UB instrumentation is scoped out by language rather than
   #     by aborting the job there. Memory errors stay fatal tree-wide.
-  #   - BoringSSL: uninstrumented. It is fetched and prebuilt Release by
+  #   - BoringSSL: uninstrumented. It is prebuilt Release by
   #     ./build.sh setup and consumed unmodified; per-sanitizer rebuilds
   #     would roughly double the job for little signal.
   # Leak detection is on (ASan default on Linux, explicit in the preset):

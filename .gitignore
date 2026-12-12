@@ -2,9 +2,6 @@
 build/
 build-*/
 
-# Fetched (not submoduled) dependencies
-deps/boringssl/
-
 # Runtime-generated
 cert-hash.js
 

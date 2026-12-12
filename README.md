@@ -58,14 +58,15 @@ stats) and `apps/quicsrt-dump.cpp` for a complete subscriber example.
 
 ## Building
 
-    ./build.sh setup     # one-time: submodule init/update (srt fork, lsquic), BoringSSL, cmake configure
+    ./build.sh setup     # one-time: submodule init/update (srt fork, lsquic, BoringSSL), cmake configure
     ./build.sh lib       # build libquicsrt (+ apps)
     ./build.sh test      # unit + loopback tests
     ./build.sh ffmpeg    # patched FFmpeg with quicsrt:// AND system srt:// (see below)
 
 Requires gcc 13+, CMake 3.24+, ninja, nasm. The srt fork
 ([maxolgi/srt](https://github.com/maxolgi/srt), branch `quicsrt`) and lsquic
-build as submodules; BoringSSL is fetched by the setup step.
+build as submodules; upstream BoringSSL is a submodule too, prebuilt by
+the setup step.
 
 ## Coexisting with system srt
 

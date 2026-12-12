@@ -6,7 +6,7 @@ usage() {
 Usage: ./build.sh <command>
 
 Commands:
-    setup      One-time: submodule init, BoringSSL fetch+build, CMake configure (release)
+    setup      One-time: submodule init, BoringSSL build, CMake configure (release)
     lib        Build libquicsrt (+ libsrt, lsquic)
     test       Run tests via ctest (release)
     install    Stage a cmake --install tree ([prefix], default build/release/stage)
@@ -24,13 +24,6 @@ Environment:
 EOF
 }
 
-# Pinned to the 0.20261105.0 release, deliberately ahead of the BoringSSL
-# revision lsquic's CI builds against: from 0.20260713.0 on, the default
-# supported_groups puts X25519MLKEM768 first, which is what makes the WT
-# tunnel's key exchange post-quantum (lsquic configures no groups itself).
-# tests/tls_groups_test.cpp fails if that default ever regresses.
-BORINGSSL_COMMIT=3dc4b63808921e914a3fb1fa61869abc3938781b
-
 # Pinned FFmpeg master snapshot: the quicsrt protocol patch
 # (examples/ffmpeg/) is cut against master for upstream submission, so the
 # local gate builds that same snapshot. Deliberately pinned for
@@ -39,20 +32,12 @@ BORINGSSL_COMMIT=3dc4b63808921e914a3fb1fa61869abc3938781b
 # and the committed patch is applied on top.
 FFMPEG_MASTER_COMMIT=f8bb61cd57a714b4eb8a9f8002dbb5214eed48c7
 
-# deps/boringssl is fetched (not a submodule, gitignored) and built
-# out-of-source; idempotent: no-op clone when the pin matches, fetch+checkout
-# otherwise, incremental rebuild when already built.
+# deps/boringssl is a submodule of upstream google/boringssl; setup only
+# builds it, out-of-source and incrementally.
+# POSITION_INDEPENDENT_CODE: the archives must link into the shared
+# libquicsrt.so flavor (QUICSRT_BUILD_SHARED); harmless for static
+# consumers.
 setup_boringssl() {
-    if [ ! -d deps/boringssl/.git ]; then
-        git clone https://github.com/google/boringssl.git deps/boringssl
-    fi
-    if [ "$(git -C deps/boringssl rev-parse HEAD)" != "$BORINGSSL_COMMIT" ]; then
-        git -C deps/boringssl fetch origin
-        git -C deps/boringssl checkout -f "$BORINGSSL_COMMIT"
-    fi
-    # POSITION_INDEPENDENT_CODE: the archives must link into the shared
-    # libquicsrt.so flavor (QUICSRT_BUILD_SHARED); harmless for static
-    # consumers.
     cmake -S deps/boringssl -B deps/boringssl/build \
         -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
         -DCMAKE_POSITION_INDEPENDENT_CODE=ON

@@ -7,7 +7,7 @@ FFmpeg's `quicsrt://` protocol, talking to any QuicSRT gateway.
 
 ## Build & test
 
-    ./build.sh setup     # one-time: submodule init + BoringSSL fetch/build + cmake configure
+    ./build.sh setup     # one-time: submodule init + BoringSSL build + cmake configure
     ./build.sh lib       # build everything (ninja, build/release)
     ./build.sh test      # ctest --preset release; no external services needed
 
@@ -51,9 +51,16 @@ https://127.0.0.1:8443/cert-hash.js`.
   patch commits, bump as "Bump deps/lsquic to <sha>: ...". Upstream's
   WT rewrite (lsquic PR #629, new lsquic_wt.h API) is the eventual
   migration target that would drop the carried patch.
-- `deps/boringssl` and `deps/ffmpeg` — fetched at pinned commits by
-  `build.sh`, gitignored. Never commit anything under them, and never
-  commit `cert-hash.js` (runtime artifact).
+- `deps/boringssl` — submodule: upstream `google/boringssl`, pinned at
+  0.20261105.0 (`3dc4b638`). From 0.20260713.0 on its default
+  supported_groups leads with X25519MLKEM768, the post-quantum default
+  the WT tunnel rides (lsquic configures no groups itself);
+  `tls_groups_test` fails on older BoringSSL, so a stale pin shows up
+  there. `./build.sh setup` builds it out-of-source with
+  POSITION_INDEPENDENT_CODE=ON (the shared FFmpeg flavor links it).
+- `deps/ffmpeg` — fetched at a pinned commit by `build.sh`, gitignored.
+  Never commit anything under it, and never commit `cert-hash.js`
+  (runtime artifact).
 
 ## CMake flavors and the srt symbol rule
 
